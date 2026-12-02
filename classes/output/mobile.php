@@ -40,8 +40,17 @@ class mobile {
             return self::show_message('Error - block not found');
         }
 
-        if ($args->contextlevel === 'course' && is_guest($instance->context)) {
-            return []; // Course guests don't see the checklist block.
+        $coursecontext = $instance->context->get_course_context(false);
+        if ($coursecontext) {
+            require_login($coursecontext->instanceid, false, null, false, true);
+            if (is_guest($coursecontext)) {
+                return []; // Course guests don't see the checklist block.
+            }
+        } else {
+            require_login(null, false, null, false, true);
+            if (isguestuser()) {
+                return []; // Site guests don't see the checklist block.
+            }
         }
 
         if (!\block_checklist::import_checklist_plugin()) {
@@ -253,6 +262,7 @@ class mobile {
         if ($allcourses) {
             $mycourses = enrol_get_my_courses();
         } else {
+            require_login($courseid, false, null, false, true);
             $mycourses = [$courseid => get_course($courseid)];
         }
 
