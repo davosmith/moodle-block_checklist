@@ -196,11 +196,18 @@ class mobile {
             $allowedgroups = groups_get_all_groups($cm->course, $USER->id, $cm->groupingid); // Only assigned groups.
         }
 
-        if (empty($allowedgroups) || $seeall) {
+        if ($seeall) {
             $groupinfo->groups[] = (object)[
                 'id' => 0,
                 'name' => get_string('allparticipants'),
             ];
+        } else if (empty($allowedgroups)) {
+            // Separate groups and no group membership: no users may be listed.
+            $groupinfo->groups[] = (object)[
+                'id' => -1,
+                'name' => get_string('allparticipants'),
+            ];
+            $groupinfo->defaultGroupId = -1;
         } else {
             $groupinfo->defaultGroupId = reset($allowedgroups)->id;
         }
