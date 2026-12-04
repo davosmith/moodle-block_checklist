@@ -229,7 +229,8 @@ class block_checklist extends block_list {
         );
         if ($users) {
             $users = array_keys($users);
-            if (!$viewallreports) { // Can only see reports for their mentees.
+            if (!$viewallreports) {
+                // Can only see reports for their mentees.
                 $users = checklist_class::filter_mentee_users($users);
             }
             if (!empty($users)) {
